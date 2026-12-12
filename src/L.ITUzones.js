@@ -12,8 +12,12 @@ L.ITUzones = L.LayerGroup.extend({
 	},
 
 	onAdd: function (map) {
-		this._map = map;
-		this.draw();
+		// the zones are built once; adding the layer again only shows them again (no re-slicing, no leak)
+		if (!this._drawn) {
+			this._drawn = true;
+			this.draw();
+		}
+		L.LayerGroup.prototype.onAdd.call(this, map);
 	},
 
 	draw: function () {
@@ -216,7 +220,7 @@ L.ITUzones = L.LayerGroup.extend({
 				var textImage = TextImage(style);
 				var img = textImage.toDataURL(message);
 				var zone = parseInt(properties.name);
-				var x = zoom*12;
+				var x = Math.max(1, Math.min(zoom, 8))*12;
 				var y = 2*x;
 				if (zone<10) {x=x/1.8;y=y/1.8;}
 					return L.icon({
